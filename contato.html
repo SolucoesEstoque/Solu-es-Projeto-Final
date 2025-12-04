@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contato - SoluçõesEstoque</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    :root{
+      --accent:#2e7d32;
+      --accent-2:#1b5e20;
+      --bg: #f6f8fa;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --glass: rgba(255,255,255,0.7);
+      --radius:12px;
+    }
+
+    /* Page layout */
+    body{ background: linear-gradient(135deg, #eef2f7 0%, #ffffff 100%); }
+
+    /* Sidebar animations */
+    @keyframes slideIn {
+      from {
+        transform: translateX(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Toggle button */
+    .menu-toggle {
+      position: fixed;
+      left: 20px;
+      top: 20px;
+      z-index: 1000;
+      background: var(--accent);
+      border: none;
+      color: white;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+    }
+
+    /* Sidebar (desktop) */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 200px; /* standardized to match home-admin */
+      height: 100%;
+      background: var(--accent);
+      color: #fff;
+      padding: 32px 12px;
+      box-shadow: 2px 0 20px rgba(16,24,40,.1);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: slideIn 0.6s ease-out;
+      z-index: 100;
+    }
+
+    .sidebar.closed {
+      transform: translateX(-100%);
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-weight: 700;
+      font-size: 18px;
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--glass);
+      padding: 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .nav-list a {
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-list a::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0;
+      background: rgba(255,255,255,0.1);
+      transition: width 0.3s ease;
+    }
+
+    .nav-list a:hover {
+      transform: translateX(8px);
+    }
+
+    .nav-list a:hover::before {
+      width: 100%;
+    }
+
+    .nav-list img {
+      width: 20px;
+      opacity: .95;
+      transition: transform 0.3s ease;
+    }
+
+    .nav-list a:hover img {
+      transform: scale(1.1);
+    }
+
+    /* Logout button */
+    .logout-btn {
+      margin-top: auto;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+    }
+
+    .logout-btn img {
+      width: 20px;
+      opacity: 0.95;
+    }
+
+    /* Main content */
+  .main{ margin-left:220px; padding:40px; min-height:100vh; }
+    .page-header{ display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:20px; }
+    .page-title{ font-size:28px; font-weight:700; color:#0f172a; display:flex; gap:10px; align-items:center; }
+    .subtitle{ color:var(--muted); font-size:14px }
+
+    /* Contact area */
+    .grid{ display:grid; grid-template-columns: 1fr 420px; gap:28px; align-items:start; }
+    .card{ background:var(--card); border-radius:var(--radius); padding:22px; box-shadow:0 10px 30px rgba(2,6,23,0.06); }
+
+    .contact-list{ display:flex; flex-direction:column; gap:14px }
+    .contact-item{ display:flex; gap:14px; align-items:center; padding:12px; border-radius:10px; transition:transform .24s ease, box-shadow .24s ease; }
+    .contact-item:hover{ transform:translateY(-6px); box-shadow:0 8px 24px rgba(2,6,23,0.06); }
+    .contact-item img{ width:48px; height:48px; object-fit:contain; filter:drop-shadow(0 2px 6px rgba(16,24,40,.06)); }
+    .contact-meta{ display:flex; flex-direction:column }
+    .contact-meta .label{ font-weight:600; color:#0f172a }
+    .contact-meta a{ color:var(--accent-2); text-decoration:none }
+
+    /* Contact form */
+    .form-row{ display:flex; flex-direction:column; gap:10px }
+    .input{ width:100%; padding:12px 14px; border-radius:10px; border:1px solid #e6e9ef; background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(250,250,250,0.9)); transition:box-shadow .18s, transform .12s; }
+    .input:focus{ outline:none; box-shadow:0 6px 20px rgba(46,125,50,0.12); transform:translateY(-2px); }
+    .btn-primary{ background:var(--accent); color:#fff; border:none; padding:12px 16px; border-radius:10px; cursor:pointer; font-weight:700; transition:transform .14s ease, box-shadow .14s; }
+    .btn-primary:hover{ transform:translateY(-3px); box-shadow:0 12px 30px rgba(46,125,50,0.14); }
+
+    /* Animated entrance */
+    .reveal{ opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease; }
+    .reveal.show{ opacity:1; transform:none; }
+
+    /* Toast */
+    .toast{ position:fixed; right:22px; bottom:22px; background:var(--accent-2); color:#fff; padding:12px 16px; border-radius:10px; box-shadow:0 8px 30px rgba(16,24,40,.12); display:flex; gap:10px; align-items:center; transform:translateY(20px); opacity:0; transition:opacity .25s, transform .25s; }
+    .toast.show{ opacity:1; transform:none; }
+
+    /* Responsive */
+    @media (max-width:900px){
+      .menu-toggle {
+        display: block;
+      }
+
+      .grid{ grid-template-columns:1fr; }
+      .main{ margin-left:0; padding:20px; padding-top:70px; }
+      
+      .sidebar{ 
+        position:fixed;
+        transform: translateX(-100%);
+        width: 250px;
+        height: 100%;
+        flex-direction:column;
+        padding:32px 12px;
+        transition: transform 0.35s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .nav-list{ 
+        flex-direction:column;
+        overflow:visible;
+      }
+
+      .sidebar-overlay {
+        display: block;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .main {
+        padding: 15px;
+        padding-top: 70px;
+      }
+
+      .sidebar {
+        width: 100%;
+        max-width: 280px;
+      }
+
+      .page-title {
+        font-size: 22px;
+      }
+
+      .card {
+        padding: 15px;
+      }
+    }
+
+    @media (min-width: 901px) {
+      .sidebar-overlay {
+        display: none !important;
+      }
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 99;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .sidebar-overlay.active {
+      display: block;
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion:reduce){
+      .reveal, .btn-primary, .contact-item, .nav-list a{ transition:none !important }
+    }
+  </style>
+</head>
+<body>
+  <!-- Menu Toggle Button -->
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+  
+  <!-- Overlay para mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar / Nav -->
+  <nav class="sidebar" id="sidebar" aria-label="Navegação principal">
+    <div class="brand">
+      <img src="../icons/imagem.jpg" alt="logo">
+      <span>SoluçõesEstoque</span>
+    </div>
+    <ul class="nav-list">
+      <li><a href="home-admin.html"><img src="../icons/home.png" alt="">Home</a></li>
+      <li><a href="cadastrar.html"><img src="../icons/add.png" alt="">Cadastrar</a></li>
+      <li><a href="produtos.html"><img src="../icons/box.png" alt="">Produtos</a></li>
+      <li><a href="relatorios.html"><img src="../icons/report.png" alt="">Relatórios</a></li>
+      <li><a href="contato.html"><img src="../icons/contact.png" alt="">Contato</a></li>
+    </ul>
+  </nav>
+
+  <main class="main">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Contato</h1>
+        <div class="subtitle">Fale conosco por E-mail, WhatsApp ou envie uma mensagem abaixo.</div>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card reveal" id="leftCard">
+        <h3 style="margin-top:0">Nossos canais</h3>
+        <div class="contact-list">
+          <div class="contact-item">
+            <img src="../icons/gmail.png" alt="Gmail">
+            <div class="contact-meta">
+              <div class="label">E-mail</div>
+              <a href="mailto:solucoesestoque73@gmail.com">solucoesestoque73@gmail.com</a>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <img src="../icons/whatsapp.png" alt="WhatsApp">
+            <div class="contact-meta">
+              <div class="label">WhatsApp</div>
+              <a href="https://wa.me/5561985122010" target="_blank">(61) 000000-0000</a>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <img src="../icons/imagem.central.jpg" alt="Telefone">
+            <div class="contact-meta">
+              <div class="label">Central de Atendimento</div>
+              <div style="color:var(--muted)">Seg a Sex — 8:00 às 18:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card reveal" id="rightCard">
+        <h3 style="margin-top:0">Envie uma mensagem</h3>
+        <form id="contatoForm" class="form-row" autocomplete="off">
+          <input class="input" type="text" id="nome" placeholder="Seu nome" required>
+          <input class="input" type="email" id="email" placeholder="Seu e-mail" required>
+          <input class="input" type="text" id="assunto" placeholder="Assunto" required>
+          <textarea class="input" id="mensagem" rows="5" placeholder="Como podemos ajudar?" required></textarea>
+          <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:6px">
+            <button type="button" class="btn-primary" id="enviarBtn">Enviar mensagem</button>
+          </div>
+        </form>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Mensagem enviada com sucesso!</div>
+
+  <script>
+    // Reveal on scroll
+    (function(){
+      const reveals = document.querySelectorAll('.reveal');
+      const obs = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); obs.unobserve(e.target); } });
+      },{ threshold:0.12 });
+      reveals.forEach(r=>obs.observe(r));
+    })();
+
+    // Form handling - show toast (no network)
+    document.getElementById('enviarBtn').addEventListener('click', function(){
+      const nome = document.getElementById('nome').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const assunto = document.getElementById('assunto').value.trim();
+      const mensagem = document.getElementById('mensagem').value.trim();
+
+      if(!nome || !email || !assunto || !mensagem){
+        alert('Preencha todos os campos antes de enviar.');
+        return;
+      }
+
+      // Simula envio e limpa formulário
+      document.getElementById('contatoForm').reset();
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(()=>toast.classList.remove('show'), 3200);
+    });
+
+    // Small accessibility: focus outlines
+    (function(){
+      function handleFirstTab(e) {
+        if (e.key === 'Tab') document.body.classList.add('show-focus');
+      }
+      window.addEventListener('keydown', handleFirstTab, {once:true});
+    })();
+
+    // Sidebar toggle functionality
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('active');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+    });
+
+    // Logout function
+    function logout() {
+      // Show confirmation toast
+      const toast = document.getElementById('toast');
+      toast.textContent = 'Saindo da conta...';
+      toast.classList.add('show');
+      
+      // Delay redirect to allow animation
+      setTimeout(() => {
+        window.location.href = '../login.html';
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - SoluçõesEstoque</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    :root {
+      --accent: #2e7d32;
+      --accent-2: #1b5e20;
+      --bg: #e0e0e0;
+      --shadow-color: #1b1b1b;
+      --text: #080808;
+      --radius: 20px;
+    }
+
+    /* Mantém o plano de fundo existente */
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background-image: url("icons/imagem.jpg");
+      background-repeat: no-repeat;
+      background-size: cover;
+      font-family: "Roboto", sans-serif;
+      overflow-x: hidden;
+    }
+
+   /* Animações de contêiner */
+    .login-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 20px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .login-container h1 {
+      color: black;
+      font-size: 32px;
+      text-shadow: 0 4px 4px rgb(248, 247, 247);
+      margin: 0 0 10px 0;
+    }
+
+    /* Estilo Neumórfico Aprimorado */
+    .neumorphic-card {
+      background: var(--bg);
+      padding: 32px;
+      border-radius: var(--radius);
+      box-shadow: 8px 8px 16px var(--shadow-color),
+                  -8px -8px 16px var(--shadow-color);
+      width: 300px;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+    
+    .neumorphic-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .neumorphic-card h1 {
+      color: var(--text);
+      font-size: 24px;
+      margin-bottom: 24px;
+      text-shadow: none;
+    }
+
+    .neumorphic-input {
+      width: 90%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 10px;
+      background: var(--bg);
+      box-shadow: inset 2px 2px 5px var(--shadow-color),
+                  inset -2px -2px 5px rgba(255,255,255,0.15);
+      color: var(--text);
+      transition: transform 0.2s;
+    }
+
+    .neumorphic-input:focus {
+      outline: none;
+      transform: scale(1.02);
+    }
+
+    .neumorphic-button {
+      background: var(--accent);
+      color: white;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      width: 90%;
+      transition: all 0.2s ease;
+    }
+
+    .neumorphic-button:hover {
+      background: var(--accent-2);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    /* Formulário de registro aprimorado */
+    .register-card {
+      background: rgba(255,255,255,0.95);
+      padding: 32px;
+      border-radius: var(--radius);
+      width: 300px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .register-card.visible {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .register-card h2 {
+      color: #0c0c0c;
+      margin: 0 0 20px 0;
+      font-size: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 0px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 4px;
+      color: #070707;
+      font-size: 14px;
+    }
+
+    .register-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      transition: all 0.3s;
+    }
+
+    .register-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(46,125,50,0.1);
+    }
+
+    /* Indicador de força da senha */
+    .password-strength {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 6px;
+      background: #f8f9fa;
+      font-size: 13px;
+    }
+
+    .strength-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #666;
+      margin: 4px 0;
+    }
+
+    .strength-item::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ddd;
+      transition: background 0.2s;
+    }
+
+    .strength-item.valid::before {
+      background: var(--accent);
+    }
+
+   /* Botão de registro */
+    .register-button {
+      background: var(--accent);
+      color: white;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .register-button:hover {
+      background: var(--accent-2);
+      transform: translateY(-2px);
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 16px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .back-link:hover {
+      color: var(--accent-2);
+      text-decoration: underline;
+    }
+
+    /* Sobreposição para formulário de registro */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+
+    .overlay.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Notificações do sistema */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 24px;
+      background: white;
+      color: #1a1a1a;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      transform: translateX(120%);
+      transition: transform 0.3s ease;
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    .toast.success {
+      background: var(--accent);
+      color: white;
+    }
+
+    .toast.error {
+      background: #dc2626;
+      color: white;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      body {
+        padding: 20px;
+        background-attachment: scroll;
+      }
+
+      .neumorphic-card,
+      .register-card {
+        width: 90%;
+        max-width: 400px;
+        padding: 24px;
+      }
+
+      .login-container h1 {
+        font-size: 28px;
+      }
+
+      .neumorphic-input {
+        width: 100%;
+      }
+
+      .neumorphic-button {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .neumorphic-card,
+      .register-card {
+        width: 95%;
+        max-width: 100%;
+        padding: 20px;
+        margin: 10px;
+      }
+
+      .login-container h1 {
+        font-size: 24px;
+      }
+
+      .neumorphic-card h1 {
+        font-size: 20px;
+      }
+
+      .register-card h2 {
+        font-size: 18px;
+      }
+
+      .toast {
+        right: 10px;
+        bottom: 10px;
+        left: 10px;
+        padding: 10px 16px;
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .neumorphic-card,
+      .register-card {
+        padding: 15px;
+      }
+
+      .login-container h1 {
+        font-size: 20px;
+      }
+
+      .neumorphic-input,
+      .register-input {
+        padding: 10px;
+        font-size: 14px;
+      }
+
+      .neumorphic-button,
+      .register-button {
+        padding: 10px;
+        font-size: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .login-container,
+      .neumorphic-card,
+      .register-card,
+      .overlay {
+        animation: none;
+        transition: none;
+      }
+    }
+
+    /* Formulário de recuperação de senha */
+    .recover-card {
+      background: rgba(255,255,255,0.95);
+      padding: 32px;
+      border-radius: var(--radius);
+      width: 300px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .recover-card.visible {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .recover-card h2 {
+      color: #0c0c0c;
+      margin: 0 0 12px 0;
+      font-size: 20px;
+    }
+
+    .recover-card p {
+      color: #666;
+      font-size: 14px;
+      margin: 0 0 20px 0;
+      line-height: 1.5;
+    }
+
+    .forgot-password-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .forgot-password-link:hover {
+      color: var(--accent-2);
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+  
+  <div class="login-container">
+    <h1>SoluçõesEstoque</h1>
+
+   <!-- Cartão de login aprimorado -->
+    <div class="neumorphic-card" id="login-form">
+      <h1>Login</h1>
+      <input 
+        type="email" 
+        class="neumorphic-input"
+        placeholder="E-mail" 
+        id="email"
+        required
+      >
+      <input 
+        type="password" 
+        class="neumorphic-input"
+        placeholder="Senha" 
+        id="senha"
+        required
+      >
+      <button class="neumorphic-button" onclick="login()">Entrar</button>
+      <a href="#" class="forgot-password-link" onclick="mostrarRecuperacao(event)">
+        Esqueci minha senha
+      </a>
+      <button class="neumorphic-button" onclick="mostrarCadastro()" style="margin-top: 20px;">
+        Cadastrar Empresa
+      </button>
+    </div>
+
+    <!-- Cartão de registro aprimorado -->
+    <div class="register-card" id="cadastro-form">
+      <h2>Cadastro de Empresa</h2>
+      
+      <div class="form-group">
+        <label for="cad-email">E-mail Corporativo</label>
+        <input 
+          type="email" 
+          id="cad-email" 
+          class="register-input"
+          placeholder="empresa@dominio.com" 
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="cad-cpf">CPF ou CNPJ</label>
+        <input 
+          type="text" 
+          id="cad-cpf" 
+          class="register-input"
+          placeholder="000.000.000-00 ou 00.000.000/0000-00" 
+          maxlength="18"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="cad-telefone">Telefone</label>
+        <input 
+          type="text" 
+          id="cad-telefone" 
+          class="register-input"
+          placeholder="(00) 00000-0000" 
+          maxlength="15"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="cad-senha">Senha</label>
+        <input 
+          type="password" 
+          id="cad-senha" 
+          class="register-input"
+          placeholder="Digite uma senha forte" 
+          required
+        >
+        <div class="password-strength">
+          <div class="strength-item" data-rule="length">Mínimo 8 caracteres</div>
+          <div class="strength-item" data-rule="uppercase">Uma letra maiúscula</div>
+          <div class="strength-item" data-rule="number">Um número</div>
+          <div class="strength-item" data-rule="special">Um caractere especial</div>
+        </div>
+      </div>
+
+      <button class="register-button" onclick="cadastrar()">
+        Criar Conta
+      </button>
+      
+      <a href="#" class="back-link" onclick="mostrarLogin()">
+        ← Voltar para login
+      </a>
+    </div>
+
+    <!-- Cartão de recuperação de senha -->
+    <div class="recover-card" id="recuperacao-form">
+      <h2>Recuperar Senha</h2>
+      <p>Insira seu e-mail para receber as instruções de recuperação de senha.</p>
+      
+      <div class="form-group">
+        <label for="rec-email">E-mail</label>
+        <input 
+          type="email" 
+          id="rec-email" 
+          class="register-input"
+          placeholder="seu@email.com" 
+          required
+        >
+      </div>
+
+      <button class="register-button" onclick="recuperarSenha()">
+        Enviar Instruções
+      </button>
+      
+      <a href="#" class="back-link" onclick="mostrarLogin()">
+        ← Voltar para login
+      </a>
+    </div>
+  </div>
+
+  <!-- Notificações do brinde -->
+  <div id="toast" class="toast"></div>
+  
+
+  
+ <!--  java -->
+  <script src="js/auth.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/index.min.js"></script>
+  <script>
+    // Verificador de força da senha
+    document.getElementById('cad-senha').addEventListener('input', function(e) {
+      const password = e.target.value;
+      const rules = {
+        length: password.length >= 8,
+        uppercase: /[A-Z]/.test(password),
+        number: /\d/.test(password),
+        special: /[!@#$%^&*(),.?":{}|<>]/.test(password)
+      };
+
+      Object.entries(rules).forEach(([rule, valid]) => {
+        const element = document.querySelector(`[data-rule="${rule}"]`);
+        element.classList.toggle('valid', valid);
+      });
+    });
+
+    // Enhanced form transitions
+    function mostrarCadastro() {
+      document.getElementById('cadastro-form').classList.add('visible');
+      document.getElementById('overlay').classList.add('visible');
+    }
+
+    function mostrarLogin() {
+      document.getElementById('cadastro-form').classList.remove('visible');
+      document.getElementById('recuperacao-form').classList.remove('visible');
+      document.getElementById('overlay').classList.remove('visible');
+    }
+
+    function mostrarRecuperacao(e) {
+      e.preventDefault();
+      document.getElementById('recuperacao-form').classList.add('visible');
+      document.getElementById('overlay').classList.add('visible');
+    }
+
+    // Close forms when clicking overlay
+    document.getElementById('overlay').addEventListener('click', mostrarLogin);
+
+    // Recuperar senha
+    function recuperarSenha() {
+      const email = document.getElementById('rec-email').value;
+      
+      if (!email) {
+        showToast('Por favor, insira seu e-mail', 'error');
+        return;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        showToast('E-mail inválido', 'error');
+        return;
+      }
+
+      // Verificar se é admin
+      if (email === emailAdmin) {
+        showToast('Instruções de recuperação enviadas para seu e-mail!', 'success');
+        setTimeout(() => {
+          document.getElementById('rec-email').value = '';
+          mostrarLogin();
+        }, 2000);
+        return;
+      }
+
+      // Verificar se é cliente registrado
+      const clientes = JSON.parse(localStorage.getItem("clientes")) || [];
+      const clienteExiste = clientes.some(c => c.email === email);
+
+      if (clienteExiste) {
+        showToast('Instruções de recuperação enviadas para seu e-mail!', 'success');
+        setTimeout(() => {
+          document.getElementById('rec-email').value = '';
+          mostrarLogin();
+        }, 2000);
+      } else {
+        showToast('E-mail não cadastrado no sistema', 'error');
+      }
+    }
+
+    // Close register form when clicking overlay
+    document.getElementById('overlay').addEventListener('click', mostrarLogin);
+
+    // Toast notification system
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast ${type} show`;
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Enhance existing functions with visual feedback
+    const originalLogin = window.login;
+    window.login = function() {
+      const result = originalLogin();
+      if (result === false) {
+        showToast('Credenciais inválidas', 'error');
+      }
+    };
+
+    const originalCadastrar = window.cadastrar;
+    window.cadastrar = function() {
+      const result = originalCadastrar();
+      if (result !== false) {
+        showToast('Cadastro realizado com sucesso!');
+        setTimeout(mostrarLogin, 1000);
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!--
+    Cabeçalho da página: contém metadados, título e links para estilos.
+    - `<meta charset>` define a codificação de caracteres (UTF-8).
+    - `<meta viewport>` torna a página responsiva em dispositivos móveis.
+    - `<title>` aparece na aba do navegador.
+    - O `link` inclui o arquivo CSS global (`../css/style.css`).
+    A seguir há um bloco `<style>` com estilos específicos desta página.
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastrar Produto - SoluçõesEstoque</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    /*
+      Estilos locais da página:
+      - Variáveis CSS em `:root` definem cores, raio e tokens reutilizáveis.
+      - Regras cuidam do layout da sidebar, do conteúdo principal e do formulário.
+      - Animações e estilos responsivos (media queries) estão inclusos aqui.
+    */
+    :root {
+      --accent: #2e7d32;
+      --accent-2: #1b5e20;
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --glass: rgba(255,255,255,0.7);
+      --radius: 12px;
+    }
+
+    /* Page layout */
+    body {
+      background: linear-gradient(135deg, #eef2f7 0%, #ffffff 100%);
+      min-height: 100vh;
+      margin: 0;
+    }
+
+     /* Sidebar (desktop)
+       - Estiliza a barra lateral fixa com a marca e links de navegação.
+       - A classe `closed` e `open` servem para controlar o comportamento em mobile.
+     */
+    @keyframes slideIn {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 200px;
+      height: 100%;
+      background: var(--accent);
+      color: #fff;
+      padding: 32px 16px;
+      box-shadow: 2px 0 20px rgba(16,24,40,.06);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: slideIn 0.6s ease-out;
+      transition: transform .35s ease;
+    }
+
+    .sidebar.closed { transform: translateX(-100%); }
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--glass);
+      padding: 6px;
+    }
+    .nav-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .nav-list a {
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      transition: background .2s, transform .15s;
+    }
+    .nav-list a:hover {
+      background: rgba(255,255,255,0.08);
+      transform: translateX(6px);
+    }
+    .nav-list img {
+      width: 20px;
+      opacity: .95;
+    }
+
+     /* Main content (conteúdo principal)
+       - `.main` contém o header e o formulário de cadastro.
+     */
+    .main {
+      margin-left: 220px;
+      padding: 40px;
+      min-height: 100vh;
+    }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+     /* Form styling (estilização do formulário)
+       - `.form-container` é o cartão branco que agrupa os campos do formulário.
+       - `.form-group` organiza o rótulo e o input.
+     */
+    .form-container {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.06);
+      max-width: 480px;
+      width: 100%;
+      animation: slideUp 0.5s ease forwards;
+    }
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+    }
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #e6e9ef;
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(250,250,250,0.9));
+      transition: box-shadow .18s, transform .12s;
+    }
+    .input:focus {
+      outline: none;
+      box-shadow: 0 6px 20px rgba(46,125,50,0.12);
+      transform: translateY(-2px);
+    }
+    .input[type="file"] {
+      padding: 10px;
+      font-size: 14px;
+    }
+    .input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .input[type="number"]::-webkit-outer-spin-button,
+    .input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      width: 100%;
+      transition: transform .14s ease, box-shadow .14s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(46,125,50,0.14);
+    }
+    .preview-container {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #e6e9ef;
+    }
+    .preview-container h4 {
+      margin: 0 0 12px 0;
+      color: #374151;
+      font-size: 15px;
+    }
+    .preview-container img {
+      max-width: 100%;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .preview-container img.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+     /* Toast notification (notificação de sucesso)
+       - A div `#toast` é exibida temporariamente quando um produto é cadastrado.
+     */
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: var(--accent-2);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(16,24,40,.12);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: opacity .25s, transform .25s;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Menu Hambúrguer (botão para abrir/fechar a sidebar em telas pequenas) */
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      z-index: 1000;
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+
+    .menu-toggle:hover {
+      background: var(--accent-2);
+    }
+
+    /* Overlay para mobile */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 99;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .sidebar-overlay.active {
+      display: block;
+      opacity: 1;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 20px;
+        padding-top: 70px;
+      }
+
+      .sidebar {
+        position: fixed;
+        transform: translateX(-100%);
+        width: 250px;
+        height: 100%;
+        flex-direction: column;
+        padding: 32px 16px;
+        transition: transform 0.35s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .nav-list {
+        flex-direction: column;
+        overflow: visible;
+      }
+
+      .form-container {
+        margin: 0 auto;
+        max-width: 100%;
+      }
+
+      .page-title {
+        font-size: 24px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .main {
+        padding: 15px;
+        padding-top: 70px;
+      }
+
+      .sidebar {
+        width: 100%;
+        max-width: 280px;
+      }
+
+      .form-container {
+        padding: 20px;
+      }
+
+      .page-title {
+        font-size: 20px;
+      }
+
+      .subtitle {
+        font-size: 12px;
+      }
+    }
+
+    @media (min-width: 901px) {
+      .sidebar-overlay {
+        display: none !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .form-container, .input, .btn-primary, .preview-container img {
+        animation: none;
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    Corpo da página:
+    - Contém o botão de menu (visível em telas pequenas), overlay para mobile,
+    - A `sidebar` com navegação administrativa e o `main` com o formulário de cadastro.
+  -->
+  <!-- Botão Menu Hambúrguer -->
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+  
+  <!-- Overlay para mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar / Nav -->
+  <!--
+    Barra lateral (navegação):
+    - Mostra a marca no topo e uma lista de links administrativos (home, cadastrar, produtos, relatórios, contato).
+    - Imagens em `../icons/` são usadas como ícones ao lado dos links.
+    - Em telas pequenas a sidebar é oculta por padrão e aberta com o botão menu.
+  -->
+  <nav class="sidebar" id="sidebar" aria-label="Navegação principal">
+    <div class="brand">
+      <img src="../icons/imagem.jpg" alt="logo">
+      <span>SoluçõesEstoque</span>
+    </div>
+    <ul class="nav-list">
+      <li><a href="home-admin.html"><img src="../icons/home.png" alt="">Home</a></li>
+      <li><a href="cadastrar.html"><img src="../icons/add.png" alt="">Cadastrar</a></li>
+      <li><a href="produtos.html"><img src="../icons/box.png" alt="">Produtos</a></li>
+      <li><a href="relatorios.html"><img src="../icons/report.png" alt="">Relatórios</a></li>
+      <li><a href="contato.html"><img src="../icons/contact.png" alt="">Contato</a></li>
+    </ul>
+  </nav>
+
+  <main class="main">
+    <!--
+      Conteúdo principal:
+      - Cabeçalho com título da página e subtítulo explicativo.
+      - Formulário para cadastrar um novo produto (id `productForm`).
+      - A submissão do formulário é evitada pelo `onsubmit` e delegada para `cadastrarProduto()`.
+    -->
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Cadastrar Produto</h1>
+        <div class="subtitle">Adicione novos produtos ao catálogo preenchendo o formulário abaixo.</div>
+      </div>
+    </header>
+
+    <div class="form-container">
+      <!--
+        Formulário de cadastro:
+        - `id="productForm"` permite manipulação via JavaScript.
+        - `onsubmit` previne o envio padrão e chama `cadastrarProduto()` (implementado em `../js/admin.js`).
+      -->
+      <form id="productForm" onsubmit="event.preventDefault(); cadastrarProduto();">
+        <div class="form-group">
+          <label for="nome">Nome do Produto</label>
+          <!-- Campo de texto: nome do produto, obrigatório -->
+          <input type="text" id="nome" class="input" placeholder="Ex: Notebook Dell XPS" required />
+        </div>
+
+        <div class="form-group">
+          <label for="categoria">Categoria</label>
+          <!-- Campo de texto: categoria do produto (Ex: Eletrônicos) -->
+          <input type="text" id="categoria" class="input" placeholder="Ex: Eletrônicos" required />
+        </div>
+
+        <div class="form-group">
+          <label for="quantidade">Quantidade em Estoque</label>
+          <!-- Campo numérico: quantidade disponível em estoque; deve ser >= 0 -->
+          <input type="number" id="quantidade" class="input" placeholder="Ex: 10" min="0" required />
+        </div>
+
+        <div class="form-group">
+          <label for="preco">Preço (R$)</label>
+          <!-- Campo numérico: preço do produto com duas casas decimais -->
+          <input type="number" id="preco" class="input" placeholder="Ex: 1999.99" min="0" step="0.01" required />
+        </div>
+
+        <div class="form-group">
+          <label for="imagem">Imagem do Produto</label>
+          <!-- Campo de arquivo: aceita imagens para associar ao produto -->
+          <input type="file" id="imagem" class="input" accept="image/*" required />
+        </div>
+
+        <!-- Botão que dispara a função de cadastro -->
+        <button type="submit" class="btn-primary">Cadastrar Produto</button>
+      </form>
+
+      <!--
+        Área de pré-visualização da imagem selecionada:
+        - Quando o usuário escolhe um arquivo, o JS cria uma `<img>` dentro deste contêiner.
+      -->
+      <div id="preview" class="preview-container"></div>
+    </div>
+  </main>
+
+  <!--
+    Toast de sucesso:
+    - Mensagem que aparece temporariamente após cadastro bem-sucedido.
+    - Acessibilidade: `role="status"` e `aria-live` anunciam a mensagem para leitores de tela.
+  -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    Produto cadastrado com sucesso!
+  </div>
+
+  <!-- Script externo que contém a função `cadastrarProduto()` e lógica de backend/localStorage -->
+  <script src="../js/admin.js"></script>
+  <script>
+    /*
+      Script inline:
+      - Preview da imagem selecionada antes do upload usando FileReader.
+      - Sobrescreve `window.cadastrarProduto` para mostrar o toast de sucesso quando o cadastro ocorrer.
+      - Controla o menu hambúrguer e o overlay para abrir/fechar a sidebar em mobile.
+    */
+    // Preview image before upload
+    document.getElementById('imagem').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const preview = document.getElementById('preview');
+          preview.innerHTML = `
+            <h4>Prévia da Imagem</h4>
+            <img src="${e.target.result}" alt="Prévia do produto">
+          `;
+          // Animate preview image
+          setTimeout(() => {
+            preview.querySelector('img').classList.add('show');
+          }, 100);
+        }
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Show success toast after cadastrarProduto()
+    const oldCadastrarProduto = window.cadastrarProduto;
+    window.cadastrarProduto = function() {
+      const result = oldCadastrarProduto();
+      if (result !== false) { // if validation passed
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+      }
+    }
+
+    // Menu toggle functionality
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('active');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+    });
+  </script>
+</body>
+</html>
